@@ -11,7 +11,7 @@ export const Route = createFileRoute("/dashboard")({
 function Dashboard() {
   return (
     <section className="bg-page py-16">
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="container-wide">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
           <div>
             <h1 className="text-4xl font-extrabold text-navy">Dashboard</h1>

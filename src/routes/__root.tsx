@@ -12,6 +12,8 @@ import { ArrowUpRight, Heart, Menu, X, Facebook, Linkedin, Instagram } from "luc
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { LoginDialog } from "../components/LoginDialog";
+
 
 function Logo() {
   return (
@@ -24,7 +26,11 @@ function Logo() {
   );
 }
 
-function Header() {
+function Header({
+  onLogin,
+}: {
+  onLogin: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const navClass =
     "text-[15px] font-semibold text-navy/80 hover:text-teal transition-colors";
@@ -44,15 +50,16 @@ function Header() {
           <button className="hidden md:flex h-11 w-11 items-center justify-center rounded-full border border-border text-teal hover:bg-teal/5 transition">
             <Heart className="h-5 w-5" />
           </button>
-          <Link
-            to="/dashboard"
+          <button
+            type="button"
+            onClick={() => onLogin()}
             className="inline-flex items-center gap-2 rounded-full bg-teal pl-5 pr-2 py-2 text-white font-semibold hover:opacity-90 transition"
           >
-            Dashboard
+            Login Now
             <span className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-teal">
               <ArrowUpRight className="h-4 w-4" />
             </span>
-          </Link>
+          </button>
           <button className="md:hidden text-navy" onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
@@ -65,12 +72,19 @@ function Header() {
           
           <Link to="/about" className={navClass} onClick={() => setOpen(false)}>About Us</Link>
           <Link to="/contact" className={navClass} onClick={() => setOpen(false)}>Contact Us</Link>
-          <Link to="/dashboard" className="inline-flex items-center justify-center rounded-full bg-teal px-5 py-2 text-white font-semibold">Dashboard</Link>
+          <button
+            type="button"
+            onClick={() => { setOpen(false); onLogin(); }}
+            className="inline-flex items-center justify-center rounded-full bg-teal px-5 py-2 text-white font-semibold"
+          >
+            Login
+          </button>
         </div>
       )}
     </header>
   );
 }
+
 
 function Footer() {
   return (
@@ -211,12 +225,24 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  const [loginOpen, setLoginOpen] = useState(false);
+
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen flex flex-col bg-page">
-        <Header />
-        <main className="flex-1 pt-20"><Outlet /></main>
+        <Header onLogin={() => setLoginOpen(true)} />
+
+        <main className="flex-1 pt-20">
+          <Outlet />
+        </main>
+
         <Footer />
+
+        <LoginDialog
+          open={loginOpen}
+          onClose={() => setLoginOpen(false)}
+        />
       </div>
     </QueryClientProvider>
   );

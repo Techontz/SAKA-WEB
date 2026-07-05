@@ -40,41 +40,72 @@ function Properties() {
   const search = Route.useSearch();
   const { coords } = useGeolocation();
   const [tab, setTab] = useState<"default" | "ai">("default");
+
+  // Draft state — what the user is currently editing in the form
   const [q, setQ] = useState("");
   const [category, setCategory] = useState(search.category ?? "");
   const [purpose, setPurpose] = useState(search.purpose ?? "");
   const [city, setCity] = useState("");
-  const [minPrice, setMinPrice] = useState("0");
-  const maxPriceCeiling = useMemo(() => Math.max(...properties.map((p) => p.price)), []);
-  const [maxPrice, setMaxPrice] = useState(String(maxPriceCeiling));
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [beds, setBeds] = useState<number | null>(null);
   const [baths, setBaths] = useState<number | null>(null);
   const [areaIdx, setAreaIdx] = useState<number | null>(null);
   const [pricingType, setPricingType] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [applied, setApplied] = useState(0);
+
+  // Applied state — only these values actually filter the list
+  const [applied, setApplied] = useState({
+    q: "",
+    category: search.category ?? "",
+    purpose: search.purpose ?? "",
+    city: "",
+    minPrice: "",
+    maxPrice: "",
+    beds: null as number | null,
+    baths: null as number | null,
+    areaIdx: null as number | null,
+  });
+
+  const applyFilters = () => {
+    setApplied({
+      q,
+      category,
+      purpose,
+      city,
+      minPrice: minPrice.trim(),
+      maxPrice: maxPrice.trim(),
+      beds,
+      baths,
+      areaIdx,
+    });
+    setPage(1);
+  };
+
+  // Suppress unused warning — pricingType is UI-only for now
+  void pricingType;
 
   const filtered = useMemo(() => {
     const origin = coords ?? DAR_CENTER;
+    const a = applied;
     return properties
       .map((p) => ({ ...p, _dist: distanceMeters(origin, { lat: p.lat ?? DAR_CENTER.lat, lng: p.lng ?? DAR_CENTER.lng }) }))
       .filter((p) => {
-        if (city && !p.location.toLowerCase().includes(city.toLowerCase())) return false;
-        if (category && p.category !== category) return false;
-        if (purpose && p.purpose !== purpose) return false;
-        if (q && !(`${p.title} ${p.location}`.toLowerCase().includes(q.toLowerCase()))) return false;
-        if (minPrice && p.price < Number(minPrice)) return false;
-        if (maxPrice && p.price > Number(maxPrice)) return false;
-        if (beds !== null && p.beds < beds) return false;
-        if (baths !== null && p.bathrooms < baths) return false;
-        if (areaIdx !== null) {
-          const [lo, hi] = AREA_OPTIONS[areaIdx];
+        if (a.city && !p.location.toLowerCase().includes(a.city.toLowerCase())) return false;
+        if (a.category && p.category !== a.category) return false;
+        if (a.purpose && p.purpose !== a.purpose) return false;
+        if (a.q && !(`${p.title} ${p.location}`.toLowerCase().includes(a.q.toLowerCase()))) return false;
+        if (a.minPrice !== "" && p.price < Number(a.minPrice)) return false;
+        if (a.maxPrice !== "" && p.price > Number(a.maxPrice)) return false;
+        if (a.beds !== null && p.beds < a.beds) return false;
+        if (a.baths !== null && p.bathrooms < a.baths) return false;
+        if (a.areaIdx !== null) {
+          const [lo, hi] = AREA_OPTIONS[a.areaIdx];
           if (p.sqft < lo || p.sqft > hi) return false;
         }
         return true;
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coords, city, category, purpose, q, minPrice, maxPrice, beds, baths, areaIdx, pricingType, applied]);
+  }, [coords, applied]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -139,7 +170,7 @@ function Properties() {
               </div>
               <div className="md:col-span-2">
                 <button
-                  onClick={() => { setPage(1); setApplied((a) => a + 1); }}
+                  onClick={applyFilters}
                   className="w-full bg-teal text-white font-semibold rounded-[5px] px-6 py-3 tap-scale"
                 >
                   Search
@@ -174,10 +205,11 @@ function Properties() {
               </FilterBox>
 
               <FilterBox title="Price">
-                <label className="block text-sm text-muted-foreground mb-2">Min Price</label>
-                <input type="number" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} className="w-full border border-border rounded-[5px] px-3 py-2 outline-none focus:border-teal mb-4" />
-                <label className="block text-sm text-muted-foreground mb-2">Max Price</label>
-                <input type="number" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} className="w-full border border-border rounded-[5px] px-3 py-2 outline-none focus:border-teal" />
+                <label className="block text-sm text-muted-foreground mb-2">Minimum Price</label>
+                <input type="number" inputMode="numeric" min="0" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="Minimum Price" className="w-full border border-border rounded-[5px] px-3 py-2 outline-none focus:border-teal mb-4" />
+                <label className="block text-sm text-muted-foreground mb-2">Maximum Price</label>
+                <input type="number" inputMode="numeric" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Maximum Price" className="w-full border border-border rounded-[5px] px-3 py-2 outline-none focus:border-teal" />
+                <p className="mt-2 text-xs text-muted-foreground">Leave empty for no limit.</p>
               </FilterBox>
 
               <FilterBox title="Filter By Beds">
@@ -230,7 +262,7 @@ function Properties() {
               </FilterBox>
 
               <button
-                onClick={() => { setPage(1); setApplied((a) => a + 1); }}
+                onClick={applyFilters}
                 className="w-full bg-teal text-white font-semibold rounded-[5px] px-6 py-3 tap-scale"
               >
                 Apply Filters

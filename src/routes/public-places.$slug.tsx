@@ -1,258 +1,263 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Heart, MapPin, Star, ArrowUpRight } from "lucide-react";
-import { publicCategories, slugify } from "@/lib/properties";
-
-const PAGE_SIZE = 9;
-const RATING_OPTIONS = [5, 4, 3, 2, 1];
-const DISTANCE_OPTIONS: Array<[number, string]> = [
-  [1, "Within 1 km"],
-  [3, "Within 3 km"],
-  [5, "Within 5 km"],
-  [10, "Within 10 km"],
-  [25, "Within 25 km"],
-];
+import { useState } from "react";
+import { properties } from "@/lib/properties";
+import { PropertyCard } from "@/components/PropertyCard";
+import {
+  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
+  MapPin,
+  Bed,
+  Bath,
+  Ruler,
+  Building2,
+  Home as HomeIcon,
+} from "lucide-react";
 
 export const Route = createFileRoute("/public-places/$slug")({
-  head: ({ params }) => {
-    const cat = publicCategories.find((c) => slugify(c.name) === params.slug);
-    return {
-      meta: [
-        { title: cat ? `${cat.name} — SAKA` : "Public Places — SAKA" },
-        { name: "description", content: cat ? `Browse ${cat.name.toLowerCase()} across Dar es Salaam.` : "Public places." },
-      ],
-    };
-  },
-  loader: ({ params }) => {
-    const category = publicCategories.find((c) => slugify(c.name) === params.slug);
-    if (!category) throw notFound();
-    return { category };
-  },
-  component: PublicCategoryPage,
+  component: PropertyDetail,
   notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h2 className="text-2xl font-bold text-navy">Category not found</h2>
-      <Link to="/public-places" className="mt-6 inline-flex items-center gap-2 rounded-full bg-teal px-5 py-2 text-white font-semibold">
-        Back to Public Places
-      </Link>
+    <div className="py-24 text-center">
+      <h1 className="text-3xl font-bold">Property not found</h1>
+      <Link to="/properties" className="mt-4 inline-block text-teal font-semibold">Back to properties</Link>
     </div>
   ),
+  loader: ({ params }) => {
+    const p = properties.find((x) => x.slug === params.slug);
+    if (!p) throw notFound();
+    return p;
+  },
 });
 
-function PublicCategoryPage() {
-  const { category } = Route.useLoaderData();
-  const [q, setQ] = useState("");
-  const [openOnly, setOpenOnly] = useState(false);
-  const [minRating, setMinRating] = useState<number | null>(null);
-  const [distanceIdx, setDistanceIdx] = useState<number | null>(null);
-  const [page, setPage] = useState(1);
+const TABS = ["Property Details", "Location", "Amenities", "Facilities", "Nearby Facilities"] as const;
+type Tab = (typeof TABS)[number];
 
-  type Item = { name: string; image: string; id: string; rating: number; reviews: number; openNow: boolean; distanceKm: number };
-  const items = useMemo<Item[]>(() => {
-    const samples = category.samples as Array<{ name: string; image: string }>;
-    return samples
-      .map((s, i): Item => ({
-        ...s,
-        id: `${slugify(s.name)}-${i}`,
-        rating: 3.5 + ((i * 37) % 15) / 10,
-        reviews: 20 + ((i * 53) % 400),
-        openNow: i % 3 !== 0,
-        distanceKm: 0.5 + ((i * 17) % 200) / 10,
-      }))
-      .filter((s) => {
-        if (q && !s.name.toLowerCase().includes(q.toLowerCase())) return false;
-        if (openOnly && !s.openNow) return false;
-        if (minRating !== null && s.rating < minRating) return false;
-        if (distanceIdx !== null && s.distanceKm > DISTANCE_OPTIONS[distanceIdx][0]) return false;
-        return true;
-      });
-  }, [category, q, openOnly, minRating, distanceIdx]);
-
-  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-  const current = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
+function InfoRow({ label, value }: { label: string; value: string | number }) {
   return (
-    <>
-      <section className="relative bg-cover bg-center" style={{ backgroundImage: `url(${category.image})` }}>
-        <div className="absolute inset-0 bg-white/85" />
-        <div className="relative mx-auto max-w-7xl px-4 py-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-navy">{category.name}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-teal">Home</Link>
-            <span className="mx-2">›</span>
-            <Link to="/public-places" className="hover:text-teal">Public Places</Link>
-            <span className="mx-2">›</span>
-            <span>{category.name}</span>
-          </p>
-        </div>
-      </section>
-
-      <section className="bg-page py-10">
-        <div className="mx-auto max-w-7xl px-4">
-          <div className="bg-white rounded-[5px] border border-border p-6 mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              <div className="md:col-span-8">
-                <label className="block text-sm font-semibold text-navy mb-2">Search {category.name}</label>
-                <input
-                  value={q}
-                  onChange={(e) => { setQ(e.target.value); setPage(1); }}
-                  placeholder={`Enter ${category.name.toLowerCase()} name`}
-                  className="w-full border border-border rounded-[5px] px-4 py-3 outline-none focus:border-teal"
-                />
-              </div>
-              <div className="md:col-span-4">
-                <button
-                  onClick={() => setPage(1)}
-                  className="w-full bg-teal text-white font-semibold rounded-[5px] px-6 py-3 tap-scale"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <aside className="lg:col-span-3 space-y-6">
-              <FilterBox title="Availability">
-                <label className="flex items-center gap-3 text-sm text-navy cursor-pointer">
-                  <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} className="h-4 w-4 accent-teal" />
-                  Open Now
-                </label>
-              </FilterBox>
-
-              <FilterBox title="Minimum Rating">
-                <div className="space-y-3">
-                  {RATING_OPTIONS.map((r) => (
-                    <label key={r} className="flex items-center gap-3 text-sm text-navy cursor-pointer">
-                      <input
-                        type="radio"
-                        name="rating"
-                        checked={minRating === r}
-                        onChange={() => setMinRating(minRating === r ? null : r)}
-                        className="h-4 w-4 accent-teal"
-                      />
-                      {r}+ Stars
-                    </label>
-                  ))}
-                </div>
-              </FilterBox>
-
-              <FilterBox title="Distance">
-                <div className="space-y-3">
-                  {DISTANCE_OPTIONS.map(([, label], i) => (
-                    <label key={label} className="flex items-center gap-3 text-sm text-navy cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={distanceIdx === i}
-                        onChange={() => setDistanceIdx(distanceIdx === i ? null : i)}
-                        className="h-4 w-4 accent-teal"
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              </FilterBox>
-
-              <FilterBox title="Other Categories">
-                <div className="space-y-3">
-                  {publicCategories.filter((c) => c.name !== category.name).slice(0, 6).map((c) => (
-                    <Link
-                      key={c.name}
-                      to="/public-places/$slug"
-                      params={{ slug: slugify(c.name) }}
-                      className="flex items-center gap-3 text-sm text-navy hover:text-teal"
-                    >
-                      <span className="text-lg">{c.icon}</span> {c.name}
-                    </Link>
-                  ))}
-                </div>
-              </FilterBox>
-            </aside>
-
-            <div className="lg:col-span-9">
-              {current.length === 0 ? (
-                <div className="bg-white rounded-[5px] border border-border p-12 text-center text-muted-foreground">
-                  No {category.name.toLowerCase()} match your filters.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {current.map((s) => (
-                    <div key={s.id} className="bg-white rounded-[5px] border border-border overflow-hidden group flex flex-col lift-card">
-                      <div className="relative overflow-hidden">
-                        <img src={s.image} alt={s.name} className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                        <span className="absolute top-4 left-4 bg-teal text-white text-xs font-semibold px-3 py-1 rounded-full">
-                          {category.name.replace(/s$/, "")}
-                        </span>
-                        <button className="absolute top-4 right-4 h-9 w-9 rounded-full bg-white/90 flex items-center justify-center text-orange hover:scale-110 transition">
-                          <Heart className="h-4 w-4" />
-                        </button>
-                        <span className="absolute bottom-4 left-4 bg-orange text-white text-xs font-semibold px-3 py-1 rounded-full">
-                          {s.distanceKm.toFixed(1)} km
-                        </span>
-                      </div>
-                      <div className="p-5 flex flex-col flex-1">
-                        <h3 className="text-lg font-bold text-navy line-clamp-1 mb-2 group-hover:text-teal transition">{s.name}</h3>
-                        <p className="text-sm text-muted-foreground flex items-center gap-1 mb-3">
-                          <MapPin className="h-4 w-4 text-teal shrink-0" /> Dar es Salaam, Tanzania
-                        </p>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                          <span className="flex items-center gap-1">
-                            <Star className="h-4 w-4 text-orange fill-orange" /> {s.rating.toFixed(1)}
-                            <span className="text-xs">({s.reviews})</span>
-                          </span>
-                          <span className={s.openNow ? "text-teal" : "text-muted-foreground"}>
-                            {s.openNow ? "Open now" : "Closed"}
-                          </span>
-                        </div>
-                        <div className="mt-auto border-t border-dashed border-border pt-4 flex items-center justify-between">
-                          <span className="text-teal font-extrabold text-base">Nearby</span>
-                          <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " Dar es Salaam")}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-teal font-semibold hover:gap-2 transition-all"
-                          >
-                            View on Map <ArrowUpRight className="h-4 w-4" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-10">
-                  <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 text-sm text-navy disabled:opacity-40">
-                    Previous
-                  </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                    <button
-                      key={n}
-                      onClick={() => setPage(n)}
-                      className={`h-10 w-10 rounded-[5px] text-sm font-semibold ${page === n ? "bg-teal text-white" : "bg-white border border-border text-navy"}`}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                  <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-4 py-2 text-sm text-navy disabled:opacity-40">
-                    Next
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+    <div className="grid grid-cols-[140px_16px_1fr] gap-2 py-2 text-[15px]">
+      <span className="font-semibold text-navy">{label}</span>
+      <span className="text-muted-foreground">:</span>
+      <span className="text-muted-foreground">{value}</span>
+    </div>
   );
 }
 
-function FilterBox({ title, children }: { title: string; children: React.ReactNode }) {
+function EmptyState({ text }: { text: string }) {
   return (
-    <div className="bg-white rounded-[5px] border border-border p-5">
-      <h3 className="text-base font-bold text-navy mb-4">{title}</h3>
-      {children}
+    <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+      <div className="text-6xl mb-3">🏘️</div>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+function PropertyDetail() {
+  const p = Route.useLoaderData();
+  const [tab, setTab] = useState<Tab>("Property Details");
+  const [imgIdx, setImgIdx] = useState(0);
+  const images = [p.image, p.image];
+
+  const spaceCode = p.slug.split("-").slice(-3, -1).join("-").toUpperCase();
+
+  return (
+    <div className="bg-page min-h-screen">
+      {/* Breadcrumb header */}
+      <section className="bg-[url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=60')] bg-cover bg-center">
+        <div className="bg-white/80 backdrop-blur-sm">
+          <div className="mx-auto max-w-7xl px-6 py-16">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-navy">Property Details</h1>
+            <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-teal">Home</Link>
+              <span>›</span>
+              <Link to="/properties" className="hover:text-teal">Listings</Link>
+              <span>›</span>
+              <span className="text-teal font-semibold">Property Details</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-6 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left: gallery */}
+        <div className="lg:col-span-2">
+          <div className="relative overflow-hidden">
+            <img src={images[imgIdx]} alt={p.title} className="w-full h-[460px] object-cover" />
+            <button
+              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+              className="absolute left-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/90 flex items-center justify-center shadow hover:scale-110 transition"
+            >
+              <ArrowLeft className="h-5 w-5 text-navy" />
+            </button>
+            <button
+              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/90 flex items-center justify-center shadow hover:scale-110 transition"
+            >
+              <ArrowRight className="h-5 w-5 text-navy" />
+            </button>
+          </div>
+          <div className="mt-4 grid grid-cols-4 gap-3">
+            {images.map((src, i) => (
+              <button
+                key={i}
+                onClick={() => setImgIdx(i)}
+                className={`overflow-hidden border-2 transition ${imgIdx === i ? "border-teal" : "border-transparent"}`}
+              >
+                <img src={src} alt="" className="h-20 w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: summary + map */}
+        <aside className="bg-white border border-border p-6 h-fit">
+          <div className="overflow-hidden h-56 bg-muted mb-6 relative">
+            <img
+              src="https://maps.googleapis.com/maps/api/staticmap?center=Dar+es+Salaam&zoom=13&size=600x400&maptype=roadmap"
+              alt="map"
+              className="w-full h-full object-cover"
+              onError={(e) => ((e.currentTarget.style.display = "none"))}
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="bg-white px-3 py-2 shadow flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-orange" />
+                <span className="text-xs font-semibold text-navy">Map key is not provided</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-start justify-between gap-4 mb-3">
+            <h2 className="text-xl font-extrabold text-navy leading-snug flex-1">{p.title}</h2>
+            <span className="text-teal font-extrabold text-xl whitespace-nowrap">TZS {p.price.toLocaleString()}</span>
+          </div>
+          <p className="text-sm text-muted-foreground flex items-start gap-1 mb-5">
+            <MapPin className="h-4 w-4 text-teal mt-0.5 shrink-0" /> {p.location}
+          </p>
+          <div className="grid grid-cols-2 gap-3 text-sm text-navy mb-5">
+            <span className="flex items-center gap-2"><Bed className="h-4 w-4 text-teal" /> {p.beds} Master Bed</span>
+            <span className="flex items-center gap-2"><Building2 className="h-4 w-4 text-teal" /> 14 Floor {p.category}</span>
+            <span className="flex items-center gap-2"><Bath className="h-4 w-4 text-teal" /> {p.bathrooms} Bathroom</span>
+            <span className="flex items-center gap-2"><HomeIcon className="h-4 w-4 text-teal" /> {p.balconies ?? 3} Balcony</span>
+            <span className="flex items-center gap-2 col-span-2"><Ruler className="h-4 w-4 text-teal" /> {p.sqft.toLocaleString()} sqft</span>
+          </div>
+          <div className="text-sm text-navy font-semibold mb-4 flex items-center gap-2">
+            📅 Available from May 6, 2026
+          </div>
+          <button className="w-full bg-teal px-6 py-3 text-white font-semibold border-2 border-teal hover:bg-transparent hover:text-teal transition tap-scale">
+            Apply For {p.purpose}
+          </button>
+        </aside>
+
+        {/* Tabs + content */}
+        <div className="lg:col-span-3">
+          <div className="flex flex-wrap gap-2">
+            {TABS.map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`px-5 py-3 text-[15px] font-semibold transition-colors ${
+                  tab === t ? "bg-teal text-white" : "text-navy hover:text-teal"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          {tab === "Property Details" && (
+            <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+              <h3 className="text-2xl font-extrabold text-navy mb-4">Property Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+                <div>
+                  <InfoRow label="Address" value={p.location} />
+                  <InfoRow label="Price" value={`TZS ${p.price.toLocaleString()} / monthly`} />
+                  <InfoRow label="Kitchen" value={1} />
+                  <InfoRow label="Living Room" value={1} />
+                </div>
+                <div>
+                  <InfoRow label="Property Type" value={p.category} />
+                  <InfoRow label="Space Code" value={spaceCode || "43-MB"} />
+                  <InfoRow label="Space Type" value="Unit" />
+                  <InfoRow label="Unit Facing" value="West" />
+                  <InfoRow label="Furnishing" value="Semi-Furnished" />
+                  <InfoRow label="Size" value={`${p.sqft.toFixed(2)} sqft`} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === "Location" && (
+            <>
+              <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+                <h3 className="text-2xl font-extrabold text-navy mb-4">Location</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+                  <div>
+                    <InfoRow label="Country" value="Tanzania" />
+                    <InfoRow label="State" value="Dar es Salaam" />
+                    <InfoRow label="City" value={p.location.split(",")[0]} />
+                    <InfoRow label="Address" value={p.location} />
+                  </div>
+                  <div>
+                    <InfoRow label="Latitude" value="-6.79235000" />
+                    <InfoRow label="Longitude" value="39.20832000" />
+                    <InfoRow label="Postal Code" value="11101" />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+                <h3 className="text-2xl font-extrabold text-navy mb-4">Map</h3>
+                <EmptyState text="Map key is not provided" />
+              </div>
+            </>
+          )}
+
+          {tab === "Amenities" && (
+            <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+              <h3 className="text-2xl font-extrabold text-navy mb-4">Amenities</h3>
+              <EmptyState text="No amenities available" />
+            </div>
+          )}
+
+          {tab === "Facilities" && (
+            <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+              <h3 className="text-2xl font-extrabold text-navy mb-4">Facilities</h3>
+              <EmptyState text="No facilities available" />
+            </div>
+          )}
+
+          {tab === "Nearby Facilities" && (
+            <div className="mt-6 bg-white border border-border p-8 animate-fade-up">
+              <h3 className="text-2xl font-extrabold text-navy mb-4">Nearby Facilities</h3>
+              <EmptyState text="Map key is not provided" />
+            </div>
+          )}
+
+          <div className="mt-8 flex justify-end">
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-full bg-orange px-6 py-3 text-white font-semibold hover:opacity-90 transition tap-scale"
+            >
+              Contact Agent <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* More Properties */}
+      {(() => {
+        const similar = properties
+          .filter((x) => x.slug !== p.slug && (x.category === p.category || x.purpose === p.purpose))
+          .slice(0, 4);
+        if (similar.length === 0) return null;
+        return (
+          <section className="mx-auto max-w-7xl px-6 py-16">
+            <h2 className="text-2xl font-extrabold text-navy mb-8">More Properties</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {similar.map((sp) => (
+                <PropertyCard key={sp.slug} p={sp} />
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

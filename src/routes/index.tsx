@@ -15,28 +15,82 @@ function Hero() {
   const [purpose, setPurpose] = useState<string | undefined>();
 
   return (
-    <section className="relative min-h-[720px] flex items-center overflow-hidden -mt-20 pt-20">
-      <img
+      <section className="relative min-h-[560px] md:min-h-[720px] flex items-center overflow-hidden -mt-16 md:-mt-20 pt-16 md:pt-20">
+        <img
         src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=80"
         alt="Modern property"
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />
-      <div className="relative mx-auto max-w-7xl w-full px-4 py-24">
-        <h1 className="text-white text-5xl md:text-7xl font-extrabold leading-[1.05] max-w-4xl animate-fade-up" style={{ animationDelay: "0.1s" }}>
-          Search properties with <span className="text-orange">Sale</span>
-          <br />
-          <span className="text-orange">and Rent</span> in Dar es Salaam
-        </h1>
-        <p className="mt-8 text-white/90 max-w-2xl text-lg animate-fade-up" style={{ animationDelay: "0.25s" }}>
-          We are a team of dedicated professionals whose goal is to provide high-end real estate services to our clients in Dar es Salaam. Our company's goal is to offer personalized solutions that meet the unique requirements of each customer.
-        </p>
+      <div className="relative mx-auto max-w-7xl w-full px-5 md:px-4 py-10 md:py-24">
+      <h1
+        className="
+          text-white
+          font-extrabold
+          leading-[1.05]
+          text-[42px]
+          sm:text-[50px]
+          md:text-[76px]
+          lg:text-[82px]
+          max-w-[1000px]
+          animate-fade-up
+        "
+        style={{ animationDelay: "0.1s" }}
+      >
+        Search properties for{" "}
+        <span className="text-orange">
+          Sale &amp; Rent
+        </span>
+      </h1>
 
-        <div className="relative z-30 mt-10 bg-white/5 backdrop-blur-2xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.15)] rounded-3xl md:rounded-full p-3 md:p-1.5 flex flex-col md:flex-row items-stretch gap-0 md:gap-2 max-w-5xl animate-fade-up">
+      <p
+        className="
+          mt-7
+          text-[17px]
+          md:text-[18px]
+          leading-[1.45]
+          text-white/90
+          max-w-[930px]
+          animate-fade-up
+        "
+        style={{ animationDelay: "0.25s" }}
+      >
+        We are a team of dedicated professionals whose goal is to provide high-end real estate services to our clients. Our company's goal is to offer personalized solutions that meet the unique requirements of each customer.
+      </p>
+
+      <div
+        className="
+          relative
+          z-30
+          mt-5
+          md:mt-10
+          bg-white/1
+          backdrop-blur-xl
+          border
+          border-white/40
+          shadow-[0_8px_32px_rgba(0,0,0,0.15)]
+
+          rounded-[10px]
+          md:rounded-full
+
+          p-1
+          md:p-1.5
+
+          flex
+          flex-col
+          md:flex-row
+          items-stretch
+          gap-0
+          md:gap-2
+
+          max-w-[980px]
+          animate-fade-up
+        "
+      >
           <div className="border-b md:border-b-0 md:border-r border-white/30">
             <Dropdown label="Normal" options={["Normal", "Ask AI"]} value={mode} onChange={setMode} />
           </div>
-          <div className="flex items-center gap-2 flex-1 px-2 md:px-5 py-1 md:py-0 border-b md:border-b-0 border-white/30">
+          <div className="flex items-center gap-2 flex-1 px-3 md:px-5 py-0.5 md:py-0 border-b md:border-b-0 border-white/30">
             <Search className="h-4 w-4 text-white" />
             <input placeholder="Property Location & Name..." className="w-full bg-transparent outline-none py-2 text-white placeholder:text-white/70" />
           </div>
@@ -46,21 +100,54 @@ function Hero() {
           <div className="border-b md:border-b-0 md:border-l border-white/30">
             <Dropdown label="Purpose" options={["Rent", "Lease", "Sale"]} value={purpose} onChange={setPurpose} placeholderMuted />
           </div>
-          <button className="mt-4 md:mt-0 self-start md:self-auto inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-lg">
+          <button 
+          className="
+            mt-1
+            md:mt-0
+            self-start
+            md:self-auto
+            inline-flex
+            items-center
+            gap-2
+            rounded-full
+            bg-teal
+            pl-5
+            pr-2
+            py-1.5
+            md:py-2
+            text-white
+            font-semibold
+            ">
             Search
-            <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal">
+            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-teal">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </button>
         </div>
 
 
-        <div className="relative z-10 mt-8 flex flex-wrap gap-4 animate-fade-up" style={{ animationDelay: "0.5s" }}>
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
+        <div className="
+          relative
+          z-10
+          mt-5
+          md:mt-8
+          flex
+          flex-wrap
+          gap-3
+          animate-fade-up"
+        style={{ animationDelay: "0.5s" }}>
+          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-5 pr-2 py-2 text-[15px] text-white font-semibold tap-scale hover:shadow-xl">
             Find property
-            <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
+            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
+          </Link>
+          <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-orange pl-5 pr-2 py-2 text-[15px] text-white font-semibold tap-scale hover:shadow-xl">
+            Upload Property
+            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-orange"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
         </div>
+
+
+
       </div>
     </section>
   );
@@ -70,10 +157,10 @@ function PopularCategories() {
   const [tab, setTab] = useState<"properties" | "public">("properties");
 
   return (
-    <section className="bg-white py-20">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="bg-white py-12 md:py-20">
+      <div className="mx-auto max-w-7xl px-5 md:px-6">
         <div className="text-center mb-8">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Popular Categories</h2>
+          <h2 className="text-3xl md:text-5xl font-extrabold text-navy">Popular Categories</h2>
           <p className="mt-4 text-muted-foreground">Browse properties and public places available across Dar es Salaam</p>
         </div>
 

@@ -42,7 +42,8 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.3125rem;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.18 0.03 250);
   --page: oklch(0.975 0.005 250);
@@ -135,4 +136,23 @@
 @utility zoom-img {
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   &:hover { transform: scale(1.08); }
+}
+
+.container-wide {
+  max-width: 1600px;
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+@media (max-width: 1024px) {
+  .container-wide {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container-wide {
+    padding-inline: 20px;
+  }
 }
