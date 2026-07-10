@@ -1,18 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Heart, MapPin, Bed, Bath, Ruler, Check, DoorOpen, Car, LayoutGrid } from "lucide-react";
-import type { Property } from "@/lib/properties";
+import type { Listing } from "@/lib/listings";
 
-const badgeColors: Record<Property["purpose"], string> = {
+const badgeColors: Record<Listing["purpose"], string> = {
   Rent: "bg-sky-500",
   Sale: "bg-teal",
   Lease: "bg-orange",
 };
 
-export function PropertyCardHorizontal({ p }: { p: Property }) {
+export function ListingCardHorizontal({ p }: { p: Listing }) {
   return (
     <div className="bg-white rounded-[5px] border border-border overflow-hidden group flex flex-col md:flex-row animate-fade-up">
       <Link
-        to="/properties/$slug"
+        to="/listings/$slug"
         params={{ slug: p.slug }}
         className="relative overflow-hidden block m-3 rounded-[5px] md:w-[42%] shrink-0"
       >
@@ -38,7 +38,7 @@ export function PropertyCardHorizontal({ p }: { p: Property }) {
       </Link>
 
       <div className="p-5 md:py-6 md:pr-6 flex flex-col flex-1">
-        <Link to="/properties/$slug" params={{ slug: p.slug }}>
+        <Link to="/listings/$slug" params={{ slug: p.slug }}>
           <h3 className="text-base font-bold text-navy line-clamp-2 mb-2 transition-colors duration-200 group-hover:text-teal">
             {p.title}
           </h3>
@@ -63,7 +63,7 @@ export function PropertyCardHorizontal({ p }: { p: Property }) {
         <div className="mt-auto border-t border-dashed border-border pt-4 flex items-center justify-between">
           <span className="text-teal font-extrabold text-xl">TZS {p.price.toLocaleString()}</span>
           <Link
-            to="/properties/$slug"
+            to="/listings/$slug"
             params={{ slug: p.slug }}
             className="inline-flex items-center gap-1 text-teal font-semibold hover:gap-2 transition-all"
           >

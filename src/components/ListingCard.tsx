@@ -8,16 +8,16 @@ import {
   Ruler,
   Check,
 } from "lucide-react";
-import type { Property } from "@/lib/properties";
+import type { Listing } from "@/lib/listings";
 import { BadgeCheck } from "lucide-react";
 
-const badgeColors: Record<Property["purpose"], string> = {
+const badgeColors: Record<Listing["purpose"], string> = {
   Rent: "bg-sky-500",
   Sale: "bg-teal",
   Lease: "bg-orange",
 };
 
-export function PropertyCard({ p }: { p: Property }) {
+export function ListingCard({ p }: { p: Listing }) {
   return (
     <div
       className="
@@ -38,7 +38,7 @@ export function PropertyCard({ p }: { p: Property }) {
       {/* ================= IMAGE ================= */}
 
       <Link
-        to="/properties/$slug"
+        to="/listings/$slug"
         params={{ slug: p.slug }}
         className="relative block h-[205px] overflow-hidden"
       >
@@ -122,7 +122,7 @@ export function PropertyCard({ p }: { p: Property }) {
             py-1
           "
         >
-          {p.category}
+          {p.subcategory}
         </span>
 
        {/* Verified */}
@@ -166,7 +166,7 @@ export function PropertyCard({ p }: { p: Property }) {
         {/* TITLE */}
 
         <Link
-          to="/properties/$slug"
+          to="/listings/$slug"
           params={{ slug: p.slug }}
         >
           <h3
@@ -250,7 +250,7 @@ export function PropertyCard({ p }: { p: Property }) {
             </span>
 
             <Link
-              to="/properties/$slug"
+              to="/listings/$slug"
               params={{ slug: p.slug }}
               className="
                 group/explore

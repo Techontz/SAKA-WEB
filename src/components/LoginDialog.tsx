@@ -93,7 +93,7 @@ export function LoginDialog({ open, onClose }: { open: boolean; onClose: () => v
             <p className="text-navy/60 text-sm mt-1.5">
               {isLogin
                 ? "Sign in to continue exploring SAKA."
-                : "Join SAKA to list, save and discover properties."}
+                : "Join SAKA to list, save and discover listings."}
             </p>
           </div>
 

@@ -41,7 +41,7 @@ function Header({
         <Logo />
         <nav className="hidden md:flex items-center gap-8">
           <Link to="/" className={navClass} activeOptions={{ exact: true }} activeProps={activeProps}>Home</Link>
-          <Link to="/properties" className={navClass} activeProps={activeProps}>Properties</Link>
+          <Link to="/listings" className={navClass} activeProps={activeProps}>Listings</Link>
           
           <Link to="/about" className={navClass} activeProps={activeProps}>About Us</Link>
           <Link to="/contact" className={navClass} activeProps={activeProps}>Contact Us</Link>
@@ -68,7 +68,7 @@ function Header({
       {open && (
         <div className="md:hidden border-t border-border bg-white px-4 py-4 flex flex-col gap-4">
           <Link to="/" className={navClass} onClick={() => setOpen(false)}>Home</Link>
-          <Link to="/properties" className={navClass} onClick={() => setOpen(false)}>Properties</Link>
+          <Link to="/listings" className={navClass} onClick={() => setOpen(false)}>Listings</Link>
           
           <Link to="/about" className={navClass} onClick={() => setOpen(false)}>About Us</Link>
           <Link to="/contact" className={navClass} onClick={() => setOpen(false)}>Contact Us</Link>
@@ -187,10 +187,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SAKA — Search properties with Sale and Rent in the World" },
-      { name: "description", content: "SAKA is a real estate platform to search, list, buy, sell, rent and lease properties worldwide." },
+      { title: "SAKA — Search listings with Sale and Rent in the World" },
+      { name: "description", content: "SAKA is a real estate platform to search, list, buy, sell, rent and lease listings worldwide." },
       { property: "og:title", content: "SAKA — Real Estate Marketplace" },
-      { property: "og:description", content: "Search properties with Sale and Rent in the World." },
+      { property: "og:description", content: "Search listings with Sale and Rent in the World." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

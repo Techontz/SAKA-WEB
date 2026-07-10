@@ -1,231 +1,350 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Search, Plus, Minus, Play } from "lucide-react";
-import { useState } from "react";
-import { properties, faqs, propertyCategories, publicCategories, slugify } from "@/lib/properties";
-import { PropertyCard } from "@/components/PropertyCard";
-import { PropertyCardHorizontal } from "@/components/PropertyCardHorizontal";
-import { Dropdown } from "@/components/Dropdown";
+import { ArrowUpRight, Plus, Minus, Play } from "lucide-react";
+import { useRef, useState } from "react";
+import { listings, faqs, listingCategories, } from "@/lib/listings";
+import { ListingCard } from "@/components/ListingCard";
+import { ListingCardHorizontal } from "@/components/ListingCardHorizontal";
 
 export const Route = createFileRoute("/")({ component: Home });
 
-
-function Hero() {
-  const [mode, setMode] = useState("Normal");
-  const [category, setCategory] = useState<string | undefined>();
-  const [purpose, setPurpose] = useState<string | undefined>();
-
-  return (
-      <section className="relative min-h-[560px] md:min-h-[720px] flex items-center overflow-hidden -mt-16 md:-mt-20 pt-16 md:pt-20">
-        <img
-        src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=80"
-        alt="Modern property"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />
-      <div className="relative mx-auto max-w-7xl w-full px-5 md:px-4 py-10 md:py-24">
-      <h1
-        className="
-          text-white
-          font-extrabold
-          leading-[1.05]
-          text-[42px]
-          sm:text-[50px]
-          md:text-[76px]
-          lg:text-[82px]
-          max-w-[1000px]
-          animate-fade-up
-        "
-        style={{ animationDelay: "0.1s" }}
-      >
-        Search properties for{" "}
-        <span className="text-orange">
-          Sale &amp; Rent
-        </span>
-      </h1>
-
-      <p
-        className="
-          mt-7
-          text-[17px]
-          md:text-[18px]
-          leading-[1.45]
-          text-white/90
-          max-w-[930px]
-          animate-fade-up
-        "
-        style={{ animationDelay: "0.25s" }}
-      >
-        We are a team of dedicated professionals whose goal is to provide high-end real estate services to our clients. Our company's goal is to offer personalized solutions that meet the unique requirements of each customer.
-      </p>
-
-      <div
-        className="
-          relative
-          z-30
-          mt-5
-          md:mt-10
-          bg-white/1
-          backdrop-blur-xl
-          border
-          border-white/40
-          shadow-[0_8px_32px_rgba(0,0,0,0.15)]
-
-          rounded-[10px]
-          md:rounded-full
-
-          p-1
-          md:p-1.5
-
-          flex
-          flex-col
-          md:flex-row
-          items-stretch
-          gap-0
-          md:gap-2
-
-          max-w-[980px]
-          animate-fade-up
-        "
-      >
-          <div className="border-b md:border-b-0 md:border-r border-white/30">
-            <Dropdown label="Normal" options={["Normal", "Ask AI"]} value={mode} onChange={setMode} />
-          </div>
-          <div className="flex items-center gap-2 flex-1 px-3 md:px-5 py-0.5 md:py-0 border-b md:border-b-0 border-white/30">
-            <Search className="h-4 w-4 text-white" />
-            <input placeholder="Property Location & Name..." className="w-full bg-transparent outline-none py-2 text-white placeholder:text-white/70" />
-          </div>
-          <div className="border-b md:border-b-0 md:border-l border-white/30">
-            <Dropdown label="Category" options={["Apartment", "Flat", "Room", "House"]} value={category} onChange={setCategory} placeholderMuted />
-          </div>
-          <div className="border-b md:border-b-0 md:border-l border-white/30">
-            <Dropdown label="Purpose" options={["Rent", "Lease", "Sale"]} value={purpose} onChange={setPurpose} placeholderMuted />
-          </div>
-          <button 
-          className="
-            mt-1
-            md:mt-0
-            self-start
-            md:self-auto
-            inline-flex
-            items-center
-            gap-2
-            rounded-full
-            bg-teal
-            pl-5
-            pr-2
-            py-1.5
-            md:py-2
-            text-white
-            font-semibold
-            ">
-            Search
-            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-teal">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </button>
-        </div>
-
-
-        <div className="
-          relative
-          z-10
-          mt-5
-          md:mt-8
-          flex
-          flex-wrap
-          gap-3
-          animate-fade-up"
-        style={{ animationDelay: "0.5s" }}>
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-5 pr-2 py-2 text-[15px] text-white font-semibold tap-scale hover:shadow-xl">
-            Find property
-            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
-          </Link>
-          <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-orange pl-5 pr-2 py-2 text-[15px] text-white font-semibold tap-scale hover:shadow-xl">
-            Upload Property
-            <span className="ml-1 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-white text-orange"><ArrowUpRight className="h-4 w-4" /></span>
-          </Link>
-        </div>
-
-
-
-      </div>
-    </section>
-  );
-}
-
 function PopularCategories() {
-  const [tab, setTab] = useState<"properties" | "public">("properties");
+  const [selected, setSelected] = useState(listingCategories[0]);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollCategories = (direction: "left" | "right") => {
+    if (!categoryScrollRef.current) return;
+
+    categoryScrollRef.current.scrollBy({
+      left: direction === "left" ? -320 : 320,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <section className="bg-white py-12 md:py-20">
+    <section className="bg-white pt-8 pb-8 md:pt-10 md:pb-10">
       <div className="mx-auto max-w-7xl px-5 md:px-6">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-navy">Popular Categories</h2>
-          <p className="mt-4 text-muted-foreground">Browse properties and public places available across Dar es Salaam</p>
-        </div>
 
-        <div className="flex justify-center mb-10">
-          <div className="inline-flex bg-page border border-border rounded-full p-1">
+        <div className="mb-7 flex items-start justify-between">
+
+        <div>
+
+        <h2
+          className="
+            text-[22px]
+            sm:text-[28px]
+            md:text-[36px]
+            lg:text-[40px]
+            leading-tight
+            font-extrabold
+            tracking-[-0.03em]
+            text-[#061C3F]
+          "
+        >
+              Browse by Category
+          </h2>
+          <p className="mt-2 text-[13px] sm:text-[14px] md:text-[15px] text-[#8B95A7]">
+            Select a category to explore subcategories
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-3">
             <button
-              onClick={() => setTab("properties")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition ${tab === "properties" ? "bg-teal text-white" : "text-navy"}`}
+                onClick={() => scrollCategories("left")}
+                className="
+                    h-11
+                    w-11
+                    rounded-full
+                    border
+                    border-[#E8EDF4]
+                    bg-white
+                    flex
+                    items-center
+                    justify-center
+                    hover:border-[#061C3F]
+                    hover:shadow-md
+                    transition
+                "
             >
-              Properties
+                ←
             </button>
             <button
-              onClick={() => setTab("public")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition ${tab === "public" ? "bg-teal text-white" : "text-navy"}`}
+                onClick={() => scrollCategories("right")}
+                className="
+                    h-11
+                    w-11
+                    rounded-full
+                    border
+                    border-[#E8EDF4]
+                    bg-white
+                    flex
+                    items-center
+                    justify-center
+                    hover:border-[#061C3F]
+                    hover:shadow-md
+                    transition
+                "
             >
-              Public Places
+                →
             </button>
-          </div>
+        </div>
+      </div>
+      <div
+          className="
+            relative
+            mt-6
+            rounded-[15px]
+            bg-[#EEF4FF]
+            overflow-hidden
+          "
+        >
+      
+        <div
+            ref={categoryScrollRef}
+            className="
+                flex
+                items-end
+                gap-1.5
+                md:gap-2
+
+                px-3
+                md:px-5
+
+                pt-3
+                md:pt-5
+
+                overflow-x-auto
+                scrollbar-hide
+                whitespace-nowrap
+            "
+        >
+      {listingCategories.map((item)=>(
+          <button
+          key={item.name}
+          onClick={() => setSelected(item)}
+          className={`
+            relative
+            flex
+            items-center
+        
+            gap-2
+            sm:gap-2.5
+            md:gap-3
+        
+            h-[46px]
+            sm:h-[52px]
+            md:h-[58px]
+        
+            px-4
+            sm:px-5
+            md:px-6
+        
+            shrink-0
+        
+            rounded-t-[18px]
+        
+            rounded-b-none
+        
+            ${
+                selected.name === item.name
+                    ? `
+                        bg-white
+                        text-[#2563EB]
+                        z-30
+                        translate-y-[1px]
+                        shadow-[0_-8px_24px_rgba(0,0,0,0.06)]
+                    `
+                    : `
+                        bg-transparent
+                        text-[#0F2B46]
+                        hover:bg-white/35
+                    `
+            }
+        `}
+      >
+          <span className="text-[18px] sm:text-[20px] md:text-[22px]">
+              {item.icon}
+          </span>
+      
+          <span className="shrink-0 text-[12px] sm:text-[14px] md:text-[15px] font-semibold">
+              {item.name}
+          </span>
+          {selected.name === item.name && (
+        <div
+          className="
+          absolute
+          bottom-0
+          left-[-18px]
+
+          w-[18px]
+          h-[18px]
+
+          rounded-br-[18px]
+
+          shadow-[9px_9px_0_9px_white]
+
+          pointer-events-none
+     "
+    />
+)}
+{selected.name === item.name && (
+    <div
+      className="
+          absolute
+          bottom-0
+          right-[-18px]
+
+          w-[18px]
+          h-[18px]
+
+          rounded-bl-[18px]
+
+          shadow-[-9px_9px_0_9px_white]
+
+          pointer-events-none
+      "
+    />
+)}
+      </button>
+      ))}
+      </div>
+      </div>
+       <div
+          className="
+            mt-7
+            rounded-xl
+            border
+            border-[#E8EDF4]
+            bg-white
+            shadow-[0_8px_24px_rgba(6,28,63,0.05)]
+            p-4 sm:p-5
+          "
+        >
+    <div className="grid lg:grid-cols-12 gap-8">
+
+        {/* LEFT IMAGE */}
+
+        <div className="lg:col-span-3">
+
+            <img
+
+                src={selected.image}
+
+                alt={selected.name}
+
+                className="
+                  w-full
+                  h-[170px] sm:h-[200px] lg:h-[220px]
+                  rounded-lg
+                  object-cover
+                  "
+            />
+
         </div>
 
-        {tab === "properties" ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {propertyCategories.map((c) => (
-              <Link
-                key={c.name}
-                to="/properties"
-                search={{ category: c.name.split(" ")[0] }}
-                className="group bg-white border border-border rounded-[5px] overflow-hidden lift-card tap-scale hover:border-teal"
+        {/* RIGHT */}
+
+        <div className="lg:col-span-9">
+
+            <div className="flex items-center justify-between">
+
+                <div className="flex items-center gap-4">
+
+                <h3 className="text-[22px] sm:text-[26px] lg:text-[30px] font-bold text-[#061C3F] tracking-[-0.02em]">
+
+                        {selected.name}
+
+                    </h3>
+
+                    <span
+                      className="
+                        rounded-full
+                        bg-[#FFF4DB]
+                        text-[#C79A2B]
+                        text-[10px] sm:text-[11px] md:text-[12px]
+                        font-semibold
+                        px-3
+                        py-1
+                      "
+                    >
+
+                    {selected.subcategories.length} Subcategories
+
+                    </span>
+                </div>
+            </div>
+              <div
+                className="
+                grid
+                grid-cols-2
+                xl:grid-cols-4
+                gap-4
+                mt-6
+                "
               >
-                <div className="h-32 overflow-hidden">
-                  <img src={c.image} alt={c.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                </div>
-                <div className="p-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-[5px] bg-page flex items-center justify-center text-xl">{c.icon}</div>
-                  <div>
-                    <div className="font-bold text-navy text-sm">{c.name}</div>
-                    <div className="text-xs text-muted-foreground">{c.count} items</div>
+                {selected.subcategories.map((sub) => (
+                  <Link
+                    key={sub}
+                    to="/listings"
+                    search={{
+                        category: selected.name,
+                        subcategory: sub,
+                    }}
+                    className="
+                        h-[64px] sm:h-[70px] md:h-[78px]
+                        rounded-lg
+                        border
+                        border-[#E8EDF4]
+                        bg-white
+                
+                        px-3 sm:px-4
+                
+                        flex
+                
+                        items-center
+                
+                        justify-between
+                
+                        transition-all
+                
+                        duration-200
+                
+                        hover:border-[#061C3F]
+                
+                        hover:shadow-[0_8px_20px_rgba(6,28,63,0.08)]
+                
+                        cursor-pointer
+                    "
+                >
+                
+                    <div>
+                
+                        <h4 className="text-[13px] sm:text-[14px] md:text-[15px] font-semibold text-[#061C3F]">
+                
+                            {sub}
+                
+                        </h4>
+                
+                        <p className="text-[13px] text-[#8B95A7] mt-0.5">
+                
+                        {
+                          listings.filter(
+                            (l) =>
+                              l.category === selected.name &&
+                              l.subcategory === sub
+                          ).length
+                        } Listings
+                
+                        </p>
+                
+                    </div>
+                
+                    <ArrowUpRight className="h-4 w-4 text-[#8B95A7]" />
+                
+                    </Link>
+                      ))}
                   </div>
-                </div>
-              </Link>
-            ))}
+              </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {publicCategories.map((c) => (
-              <Link
-                key={c.name}
-                to="/public-places/$slug"
-                params={{ slug: slugify(c.name) }}
-                className="group bg-white border border-border rounded-[5px] overflow-hidden lift-card tap-scale hover:border-teal"
-              >
-                <div className="h-32 overflow-hidden">
-                  <img src={c.image} alt={c.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                </div>
-                <div className="p-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-[5px] bg-page flex items-center justify-center text-xl">{c.icon}</div>
-                  <div>
-                    <div className="font-bold text-navy text-sm">{c.name}</div>
-                    <div className="text-xs text-muted-foreground">{c.count} nearby</div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+      </div>
       </div>
     </section>
   );
@@ -234,20 +353,20 @@ function PopularCategories() {
 
 function Recommended() {
   return (
-    <section className="bg-white py-20">
+    <section className="bg-white pt-8 pb-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
           <div>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Recommended Properties</h2>
-            <p className="mt-4 text-muted-foreground">Handpicked properties just for you based on your preferences</p>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Recommended Listings</h2>
+            <p className="mt-4 text-muted-foreground">Handpicked Listings just for you based on your preferences</p>
           </div>
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl self-start md:self-auto">
+          <Link to="/listings" className="inline-flex items-center gap-2 rounded-full bg-[#061C3F] pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl self-start md:self-auto">
             View All Property
             <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {properties.slice(0, 4).map((p) => <PropertyCardHorizontal key={p.slug} p={p} />)}
+          {listings.slice(0, 4).map((p) => <ListingCardHorizontal key={p.slug} p={p} />)}
         </div>
       </div>
     </section>
@@ -259,14 +378,14 @@ function Trending() {
     <section className="bg-page py-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Trending Properties</h2>
-          <p className="mt-4 text-muted-foreground">Discover our most popular and trending properties</p>
+          <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Trending Listings</h2>
+          <p className="mt-4 text-muted-foreground">Discover our most popular and trending Listings</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {properties.slice(0, 8).map((p) => <PropertyCard key={p.slug} p={p} />)}
+          {listings.slice(0, 8).map((p) => <ListingCard key={p.slug} p={p} />)}
         </div>
         <div className="mt-12 flex justify-center">
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
+          <Link to="/listings" className="inline-flex items-center gap-2 rounded-full bg-[#061C3F] pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
             View All Property
             <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
@@ -278,17 +397,17 @@ function Trending() {
 
 function RentSection() {
   return (
-    <section className="bg-white py-20">
+    <section className="bg-white pt-8 pb-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Properties for Rent</h2>
-          <p className="mt-4 text-muted-foreground">Available rental properties ready for immediate occupancy</p>
+          <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Listings for Rent</h2>
+          <p className="mt-4 text-muted-foreground">Available rental Listings ready for immediate occupancy</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {properties.filter(p => p.purpose === "Rent").slice(0, 4).map(p => <PropertyCard key={p.slug} p={p} />)}
+          {listings.filter(p => p.purpose === "Rent").slice(0, 4).map(p => <ListingCard key={p.slug} p={p} />)}
         </div>
         <div className="mt-12 flex justify-center">
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
+          <Link to="/listings" className="inline-flex items-center gap-2 rounded-full bg-[#061C3F] pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
             View All Property
             <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
@@ -301,17 +420,17 @@ function RentSection() {
 
 function SaleSection() {
   return (
-    <section className="bg-white py-20">
+    <section className="bg-white pt-8 pb-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-extrabold text-navy">Sale Property</h2>
           <p className="mt-4 text-muted-foreground">Available in a shared house for single occupancy only and will be available</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {properties.filter(p => p.purpose === "Sale").slice(0, 4).map(p => <PropertyCard key={p.slug} p={p} />)}
+          {listings.filter(p => p.purpose === "Sale").slice(0, 4).map(p => <ListingCard key={p.slug} p={p} />)}
         </div>
         <div className="mt-12 flex justify-center">
-          <Link to="/properties" className="inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
+          <Link to="/listings" className="inline-flex items-center gap-2 rounded-full bg-[#061C3F] pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
             View All Property
             <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
@@ -331,7 +450,7 @@ function AboutBlock() {
           <p className="mt-6 text-muted-foreground leading-relaxed">
             Property management involves daily oversight, control, and maintenance of real estate (residential, commercial, industrial) on behalf of owners, focusing on tenant relations, rent collection, repairs, legal compliance, and maximizing property value and profitability. It is a comprehensive service that handles everything from marketing vacancies and screening tenants to routine upkeep and financial reporting, essentially acting as a liaison between owners and renters to ensure smooth operations and asset protection.
           </p>
-          <Link to="/about" className="mt-8 inline-flex items-center gap-2 rounded-full bg-teal pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
+          <Link to="/about" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#061C3F] pl-6 pr-2 py-2 text-white font-semibold tap-scale hover:shadow-xl">
             Learn More
             <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-teal"><ArrowUpRight className="h-4 w-4" /></span>
           </Link>
@@ -386,7 +505,6 @@ function FAQ() {
 function Home() {
   return (
     <>
-      <Hero />
       <PopularCategories />
       <Recommended />
       <Trending />

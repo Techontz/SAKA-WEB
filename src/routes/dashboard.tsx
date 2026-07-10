@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { properties } from "@/lib/properties";
-import { PropertyCard } from "@/components/PropertyCard";
+import { listings } from "@/lib/listings";
+import { ListingCard } from "@/components/ListingCard";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — SAKA" }] }),
@@ -24,10 +24,10 @@ function Dashboard() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
           {[
-            { n: properties.length, l: "Listings" },
-            { n: properties.filter(p => p.purpose === "Rent").length, l: "For Rent" },
-            { n: properties.filter(p => p.purpose === "Sale").length, l: "For Sale" },
-            { n: properties.filter(p => p.purpose === "Lease").length, l: "For Lease" },
+            { n: listings.length, l: "Listings" },
+            { n: listings.filter(p => p.purpose === "Rent").length, l: "For Rent" },
+            { n: listings.filter(p => p.purpose === "Sale").length, l: "For Sale" },
+            { n: listings.filter(p => p.purpose === "Lease").length, l: "For Lease" },
           ].map(s => (
             <div key={s.l} className="bg-white rounded-2xl border border-border p-6">
               <div className="text-3xl font-extrabold text-teal">{s.n}</div>
@@ -37,7 +37,7 @@ function Dashboard() {
         </div>
         <h2 className="text-2xl font-bold text-navy mb-6">Your Listings</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {properties.slice(0, 4).map(p => <PropertyCard key={p.slug} p={p} />)}
+          {listings.slice(0, 4).map(p => <ListingCard key={p.slug} p={p} />)}
         </div>
       </div>
     </section>

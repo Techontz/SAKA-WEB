@@ -41,7 +41,7 @@ function About() {
       <section className="bg-page py-20">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { n: "500+", l: "Properties Listed" },
+            { n: "500+", l: "Listings Listed" },
             { n: "120+", l: "Cities Covered" },
             { n: "10k+", l: "Happy Clients" },
           ].map(s => (

@@ -7,12 +7,14 @@ export function Dropdown({
   value,
   onChange,
   placeholderMuted = false,
+  dark = false,
 }: {
   label: string;
   options: string[];
   value?: string;
   onChange: (v: string) => void;
   placeholderMuted?: boolean;
+  dark?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
@@ -31,12 +33,26 @@ export function Dropdown({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full h-full min-h-[56px] flex items-center justify-between gap-2 px-4 md:px-6 tap-scale leading-none"
+        className="w-full h-full min-h-[44px] flex items-center justify-between gap-2 px-4 md:px-5 tap-scale leading-none"
       >
-        <span className={`font-semibold ${value || !placeholderMuted ? "text-white" : "text-white/80"}`}>
+        <span
+          className={`font-semibold ${
+            dark
+              ? value || !placeholderMuted
+                ? "text-white"
+                : "text-white/80"
+              : value || !placeholderMuted
+              ? "text-navy"
+              : "text-gray-500"
+          }`}
+        >
           {display}
         </span>
-        <ChevronDown className={`h-4 w-4 text-white/80 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-4 w-4 ${
+            dark ? "text-white/80" : "text-gray-500"
+          } transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <div className="absolute left-0 top-full mt-2 min-w-[200px] bg-white rounded-md shadow-2xl border border-border overflow-hidden z-50 animate-slide-down">

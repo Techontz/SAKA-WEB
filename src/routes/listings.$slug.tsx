@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { properties } from "@/lib/properties";
-import { PropertyCard } from "@/components/PropertyCard";
+import { listings } from "@/lib/listings";
+import { ListingCard } from "@/components/ListingCard";
 import {
   ArrowUpRight,
   ArrowLeft,
@@ -14,16 +14,16 @@ import {
   Home as HomeIcon,
 } from "lucide-react";
 
-export const Route = createFileRoute("/properties/$slug")({
+export const Route = createFileRoute("/listings/$slug")({
   component: PropertyDetail,
   notFoundComponent: () => (
     <div className="py-24 text-center">
       <h1 className="text-3xl font-bold">Property not found</h1>
-      <Link to="/properties" className="mt-4 inline-block text-teal font-semibold">Back to properties</Link>
+      <Link to="/listings" className="mt-4 inline-block text-teal font-semibold">Back to listings</Link>
     </div>
   ),
   loader: ({ params }) => {
-    const p = properties.find((x) => x.slug === params.slug);
+    const p = listings.find((x) => x.slug === params.slug);
     if (!p) throw notFound();
     return p;
   },
@@ -69,7 +69,7 @@ function PropertyDetail() {
             <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <Link to="/" className="hover:text-teal">Home</Link>
               <span>›</span>
-              <Link to="/properties" className="hover:text-teal">Listings</Link>
+              <Link to="/listings" className="hover:text-teal">Listings</Link>
               <span>›</span>
               <span className="text-teal font-semibold">Property Details</span>
             </div>
@@ -241,18 +241,18 @@ function PropertyDetail() {
         </div>
       </div>
 
-      {/* More Properties */}
+      {/* More listings */}
       {(() => {
-        const similar = properties
+        const similar = listings
           .filter((x) => x.slug !== p.slug && (x.category === p.category || x.purpose === p.purpose))
           .slice(0, 4);
         if (similar.length === 0) return null;
         return (
           <section className="mx-auto max-w-7xl px-6 py-16">
-            <h2 className="text-2xl font-extrabold text-navy mb-8">More Properties</h2>
+            <h2 className="text-2xl font-extrabold text-navy mb-8">More Listings</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {similar.map((sp) => (
-                <PropertyCard key={sp.slug} p={sp} />
+                <ListingCard key={sp.slug} p={sp} />
               ))}
             </div>
           </section>

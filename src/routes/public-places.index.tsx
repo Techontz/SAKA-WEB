@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { publicCategories, slugify } from "@/lib/properties";
+import { publicCategories, slugify } from "@/lib/listings";
 
 export const Route = createFileRoute("/public-places/")({
   head: () => ({

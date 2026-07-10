@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { properties } from "@/lib/properties";
-import { PropertyCard } from "@/components/PropertyCard";
+import { listings, listingCategories } from "@/lib/listings";
+import { ListingCard } from "@/components/ListingCard";
 import { useGeolocation, distanceMeters, formatDistance } from "@/hooks/useGeolocation";
 
 const DAR_CENTER = { lat: -6.8, lng: 39.28 };
@@ -20,23 +20,28 @@ const AREA_OPTIONS: Array<[number, number, string]> = [
   [4100, 5000, "4100-5000 sqft"],
 ];
 
-type PropertiesSearch = { category?: string; purpose?: string };
+type ListingsSearch = {
+  category?: string;
+  subcategory?: string;
+  purpose?: string;
+};
 
-export const Route = createFileRoute("/properties/")({
+export const Route = createFileRoute("/listings/")({
   head: () => ({
     meta: [
       { title: "Property Listings — SAKA" },
       { name: "description", content: "Browse SAKA property listings for rent, sale, and lease." },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): PropertiesSearch => ({
+  validateSearch: (search: Record<string, unknown>): ListingsSearch => ({
     category: typeof search.category === "string" ? search.category : undefined,
+    subcategory: typeof search.subcategory === "string" ? search.subcategory : undefined,
     purpose: typeof search.purpose === "string" ? search.purpose : undefined,
   }),
-  component: Properties,
+  component: Listings,
 });
 
-function Properties() {
+function Listings() {
   const search = Route.useSearch();
   const { coords } = useGeolocation();
   const [tab, setTab] = useState<"default" | "ai">("default");
@@ -44,6 +49,7 @@ function Properties() {
   // Draft state — what the user is currently editing in the form
   const [q, setQ] = useState("");
   const [category, setCategory] = useState(search.category ?? "");
+  const [subcategory] = useState(search.subcategory ?? "");
   const [purpose, setPurpose] = useState(search.purpose ?? "");
   const [city, setCity] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -58,6 +64,7 @@ function Properties() {
   const [applied, setApplied] = useState({
     q: "",
     category: search.category ?? "",
+    subcategory: search.subcategory ?? "",
     purpose: search.purpose ?? "",
     city: "",
     minPrice: "",
@@ -71,6 +78,7 @@ function Properties() {
     setApplied({
       q,
       category,
+      subcategory,
       purpose,
       city,
       minPrice: minPrice.trim(),
@@ -88,11 +96,13 @@ function Properties() {
   const filtered = useMemo(() => {
     const origin = coords ?? DAR_CENTER;
     const a = applied;
-    return properties
+    return listings
       .map((p) => ({ ...p, _dist: distanceMeters(origin, { lat: p.lat ?? DAR_CENTER.lat, lng: p.lng ?? DAR_CENTER.lng }) }))
       .filter((p) => {
         if (a.city && !p.location.toLowerCase().includes(a.city.toLowerCase())) return false;
         if (a.category && p.category !== a.category) return false;
+        if (a.subcategory && p.subcategory !== a.subcategory)
+          return false;
         if (a.purpose && p.purpose !== a.purpose) return false;
         if (a.q && !(`${p.title} ${p.location}`.toLowerCase().includes(a.q.toLowerCase()))) return false;
         if (a.minPrice !== "" && p.price < Number(a.minPrice)) return false;
@@ -116,12 +126,26 @@ function Properties() {
       <section className="relative bg-[url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center">
         <div className="absolute inset-0 bg-white/85" />
         <div className="relative mx-auto max-w-7xl px-4 py-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-navy">Property Listings</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            <span>Home</span>
+        <h1 className="text-4xl md:text-5xl font-extrabold text-navy">
+            {search.subcategory
+                ? search.subcategory
+                : search.category
+                ? search.category
+                : "Marketplace Listings"}
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+            Home
             <span className="mx-2">›</span>
-            <span>Listings</span>
-          </p>
+
+            {search.category && (
+                <>
+                    {search.category}
+                    <span className="mx-2">›</span>
+                </>
+            )}
+
+            {search.subcategory ?? "Listings"}
+        </p>
         </div>
       </section>
 
@@ -146,11 +170,11 @@ function Properties() {
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-6">
-                <label className="block text-sm font-semibold text-navy mb-2">Search Property</label>
+                <label className="block text-sm font-semibold text-navy mb-2">Search Listings</label>
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={tab === "ai" ? "Describe your ideal property..." : "Enter property location & name"}
+                  placeholder={tab === "ai" ? "Describe your ideal listings..." : "Search listings, products, services..."}
                   className="w-full border border-border rounded-[5px] px-4 py-3 outline-none focus:border-teal"
                 />
               </div>
@@ -158,7 +182,11 @@ function Properties() {
                 <label className="block text-sm font-semibold text-navy mb-2">Category</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full border border-border rounded-[5px] px-3 py-3 outline-none focus:border-teal">
                   <option value="">Category</option>
-                  {["Apartment", "House", "Room", "Office", "Plot", "Flat", "Floor"].map((o) => <option key={o}>{o}</option>)}
+                  {listingCategories.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="md:col-span-2">
@@ -273,13 +301,13 @@ function Properties() {
             <div className="lg:col-span-9">
               {current.length === 0 ? (
                 <div className="bg-white rounded-[5px] border border-border p-12 text-center text-muted-foreground">
-                  No properties match your filters.
+                  No listings match your filters.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {current.map((p) => (
                     <div key={p.slug} className="relative">
-                      <PropertyCard p={p} />
+                      <ListingCard p={p} />
                       {coords && (
                         <span className="absolute top-6 right-16 z-10 bg-navy/80 text-white text-[10px] font-semibold px-2 py-1 rounded-full">
                           {formatDistance(p._dist)}

@@ -10,24 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicPlacesRouteImport } from './routes/public-places'
-import { Route as PropertiesRouteImport } from './routes/properties'
+import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PublicPlacesIndexRouteImport } from './routes/public-places.index'
-import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
+import { Route as ListingsIndexRouteImport } from './routes/listings.index'
 import { Route as PublicPlacesSlugRouteImport } from './routes/public-places.$slug'
-import { Route as PropertiesSlugRouteImport } from './routes/properties.$slug'
+import { Route as ListingsSlugRouteImport } from './routes/listings.$slug'
 
 const PublicPlacesRoute = PublicPlacesRouteImport.update({
   id: '/public-places',
   path: '/public-places',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PropertiesRoute = PropertiesRouteImport.update({
-  id: '/properties',
-  path: '/properties',
+const ListingsRoute = ListingsRouteImport.update({
+  id: '/listings',
+  path: '/listings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -55,20 +55,20 @@ const PublicPlacesIndexRoute = PublicPlacesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicPlacesRoute,
 } as any)
-const PropertiesIndexRoute = PropertiesIndexRouteImport.update({
+const ListingsIndexRoute = ListingsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => PropertiesRoute,
+  getParentRoute: () => ListingsRoute,
 } as any)
 const PublicPlacesSlugRoute = PublicPlacesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => PublicPlacesRoute,
 } as any)
-const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
+const ListingsSlugRoute = ListingsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
-  getParentRoute: () => PropertiesRoute,
+  getParentRoute: () => ListingsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -76,11 +76,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/properties': typeof PropertiesRouteWithChildren
+  '/listings': typeof ListingsRouteWithChildren
   '/public-places': typeof PublicPlacesRouteWithChildren
-  '/properties/$slug': typeof PropertiesSlugRoute
+  '/listings/$slug': typeof ListingsSlugRoute
   '/public-places/$slug': typeof PublicPlacesSlugRoute
-  '/properties/': typeof PropertiesIndexRoute
+  '/listings/': typeof ListingsIndexRoute
   '/public-places/': typeof PublicPlacesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -88,9 +88,9 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/properties/$slug': typeof PropertiesSlugRoute
+  '/listings/$slug': typeof ListingsSlugRoute
   '/public-places/$slug': typeof PublicPlacesSlugRoute
-  '/properties': typeof PropertiesIndexRoute
+  '/listings': typeof ListingsIndexRoute
   '/public-places': typeof PublicPlacesIndexRoute
 }
 export interface FileRoutesById {
@@ -99,11 +99,11 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
-  '/properties': typeof PropertiesRouteWithChildren
+  '/listings': typeof ListingsRouteWithChildren
   '/public-places': typeof PublicPlacesRouteWithChildren
-  '/properties/$slug': typeof PropertiesSlugRoute
+  '/listings/$slug': typeof ListingsSlugRoute
   '/public-places/$slug': typeof PublicPlacesSlugRoute
-  '/properties/': typeof PropertiesIndexRoute
+  '/listings/': typeof ListingsIndexRoute
   '/public-places/': typeof PublicPlacesIndexRoute
 }
 export interface FileRouteTypes {
@@ -113,11 +113,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/dashboard'
-    | '/properties'
+    | '/listings'
     | '/public-places'
-    | '/properties/$slug'
+    | '/listings/$slug'
     | '/public-places/$slug'
-    | '/properties/'
+    | '/listings/'
     | '/public-places/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -125,9 +125,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/dashboard'
-    | '/properties/$slug'
+    | '/listings/$slug'
     | '/public-places/$slug'
-    | '/properties'
+    | '/listings'
     | '/public-places'
   id:
     | '__root__'
@@ -135,11 +135,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/dashboard'
-    | '/properties'
+    | '/listings'
     | '/public-places'
-    | '/properties/$slug'
+    | '/listings/$slug'
     | '/public-places/$slug'
-    | '/properties/'
+    | '/listings/'
     | '/public-places/'
   fileRoutesById: FileRoutesById
 }
@@ -148,7 +148,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
-  PropertiesRoute: typeof PropertiesRouteWithChildren
+  ListingsRoute: typeof ListingsRouteWithChildren
   PublicPlacesRoute: typeof PublicPlacesRouteWithChildren
 }
 
@@ -161,11 +161,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicPlacesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/properties': {
-      id: '/properties'
-      path: '/properties'
-      fullPath: '/properties'
-      preLoaderRoute: typeof PropertiesRouteImport
+    '/listings': {
+      id: '/listings'
+      path: '/listings'
+      fullPath: '/listings'
+      preLoaderRoute: typeof ListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -203,12 +203,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicPlacesIndexRouteImport
       parentRoute: typeof PublicPlacesRoute
     }
-    '/properties/': {
-      id: '/properties/'
+    '/listings/': {
+      id: '/listings/'
       path: '/'
-      fullPath: '/properties/'
-      preLoaderRoute: typeof PropertiesIndexRouteImport
-      parentRoute: typeof PropertiesRoute
+      fullPath: '/listings/'
+      preLoaderRoute: typeof ListingsIndexRouteImport
+      parentRoute: typeof ListingsRoute
     }
     '/public-places/$slug': {
       id: '/public-places/$slug'
@@ -217,28 +217,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicPlacesSlugRouteImport
       parentRoute: typeof PublicPlacesRoute
     }
-    '/properties/$slug': {
-      id: '/properties/$slug'
+    '/listings/$slug': {
+      id: '/listings/$slug'
       path: '/$slug'
-      fullPath: '/properties/$slug'
-      preLoaderRoute: typeof PropertiesSlugRouteImport
-      parentRoute: typeof PropertiesRoute
+      fullPath: '/listings/$slug'
+      preLoaderRoute: typeof ListingsSlugRouteImport
+      parentRoute: typeof ListingsRoute
     }
   }
 }
 
-interface PropertiesRouteChildren {
-  PropertiesSlugRoute: typeof PropertiesSlugRoute
-  PropertiesIndexRoute: typeof PropertiesIndexRoute
+interface ListingsRouteChildren {
+  ListingsSlugRoute: typeof ListingsSlugRoute
+  ListingsIndexRoute: typeof ListingsIndexRoute
 }
 
-const PropertiesRouteChildren: PropertiesRouteChildren = {
-  PropertiesSlugRoute: PropertiesSlugRoute,
-  PropertiesIndexRoute: PropertiesIndexRoute,
+const ListingsRouteChildren: ListingsRouteChildren = {
+  ListingsSlugRoute: ListingsSlugRoute,
+  ListingsIndexRoute: ListingsIndexRoute,
 }
 
-const PropertiesRouteWithChildren = PropertiesRoute._addFileChildren(
-  PropertiesRouteChildren,
+const ListingsRouteWithChildren = ListingsRoute._addFileChildren(
+  ListingsRouteChildren,
 )
 
 interface PublicPlacesRouteChildren {
@@ -260,7 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
-  PropertiesRoute: PropertiesRouteWithChildren,
+  ListingsRoute: ListingsRouteWithChildren,
   PublicPlacesRoute: PublicPlacesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
